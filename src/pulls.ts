@@ -13,7 +13,7 @@ export interface PullRequest {
   mergeStatus?: string;
   createdBy: { id: string; displayName: string };
   repository: Repository;
-  reviewers?: { vote: number }[];
+  reviewers?: { id: string; vote: number }[];
   labels?: { name: string }[];
 }
 
@@ -90,6 +90,11 @@ export function statusOf(pr: PullRequest, evaluations: PolicyEvaluation[] | null
   if (unmet.some((e) => !builds.includes(e))) return "policy";
   if (unmet.length) return "running";
   return blocking.length || votes.some((v) => v >= 5) ? "ready" : "review";
+}
+
+/** Whether this person is a reviewer. A team that is a reviewer does not count for its members. */
+export function isAssignedTo(pr: PullRequest, person: string): boolean {
+  return (pr.reviewers ?? []).some((r) => r.id === person);
 }
 
 /** Oldest first: those are the ones that get forgotten. */

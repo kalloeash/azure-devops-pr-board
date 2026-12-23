@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
+  isAssignedTo,
   NO_FILTER,
   opened,
   openPullRequests,
@@ -31,7 +32,7 @@ const policy = (id: string, status: string, isBlocking = true, isExpired = false
   configuration: { isBlocking, type: { id } },
   context: { isExpired },
 });
-const votes = (...values: number[]) => ({ reviewers: values.map((vote) => ({ vote })) });
+const votes = (...values: number[]) => ({ reviewers: values.map((vote, i) => ({ id: `reviewer${i}`, vote })) });
 
 test("status", () => {
   const passed = policy(BUILD, "approved");
@@ -54,6 +55,12 @@ test("status", () => {
 
 test("optional policies do not hold a pull request back", () => {
   assert.equal(statusOf(pr(votes(5)), [policy(BUILD, "rejected", false)]), "ready");
+});
+
+test("assigned to someone", () => {
+  assert.equal(isAssignedTo(pr(votes(0, 10)), "reviewer1"), true, "also after voting");
+  assert.equal(isAssignedTo(pr(votes(0)), "noor"), false, "the author is not a reviewer");
+  assert.equal(isAssignedTo(pr(), "noor"), false);
 });
 
 test("without policies a vote decides", () => {

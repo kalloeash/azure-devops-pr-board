@@ -5,7 +5,7 @@ import { SimpleTableCell, Table, TwoLineTableCell, type ITableColumn } from "azu
 import { Tab, TabBar, TabSize } from "azure-devops-ui/Tabs";
 import { ArrayItemProvider } from "azure-devops-ui/Utilities/Provider";
 import type { Api } from "./api.ts";
-import { GROUPS, opened, STATUS, type Group, type PullRequest, type Status } from "./pulls.ts";
+import { GROUPS, isAssignedTo, opened, STATUS, type Group, type PullRequest, type Status } from "./pulls.ts";
 
 export interface Row {
   pr: PullRequest;
@@ -13,7 +13,7 @@ export interface Row {
   link: string;
 }
 
-export type Shown = Group | "all";
+export type Shown = Group | "all" | "mine";
 
 const groups = Object.keys(GROUPS) as Group[];
 const groupOf = (row: Row) => STATUS[row.status].group;
@@ -116,15 +116,24 @@ export const isNarrow = () => window.innerWidth < 500;
 interface Props {
   rows: Row[];
   shown: Shown;
+  /** The id of the person looking. Without it there is no tab for them. */
+  me?: string;
 }
 
-export function Tabs({ rows, shown, choose }: Props & { choose: (shown: Shown) => void }) {
+function rowsIn({ rows, shown, me }: Props): Row[] {
+  if (shown === "all") return rows;
+  if (shown === "mine") return rows.filter((r) => me && isAssignedTo(r.pr, me));
+  return rows.filter((r) => groupOf(r) === shown);
+}
+
+export function Tabs({ rows, shown, me, choose }: Props & { choose: (shown: Shown) => void }) {
   const tabs = groups
-    .map((group) => ({ group, count: rows.filter((r) => groupOf(r) === group).length }))
+    .map((group) => ({ group, count: rowsIn({ rows, shown: group }).length }))
     .filter(({ group, count }) => count || group === shown);
   return (
     <TabBar selectedTabId={shown} onSelectedTabChanged={(id) => choose(id as Shown)} tabSize={TabSize.Compact}>
       <Tab id="all" name="All" badgeCount={rows.length} />
+      {me && <Tab id="mine" name="Assigned to me" badgeCount={rowsIn({ rows, shown: "mine", me }).length} />}
       {tabs.map(({ group, count }) => (
         <Tab key={group} id={group} name={GROUPS[group]} badgeCount={count} />
       ))}
@@ -132,8 +141,8 @@ export function Tabs({ rows, shown, choose }: Props & { choose: (shown: Shown) =
   );
 }
 
-export function PullRequests({ rows, shown }: Props) {
-  const found = rows.filter((r) => shown === "all" || groupOf(r) === shown);
+export function PullRequests(props: Props) {
+  const found = rowsIn(props);
   if (!found.length) return <p className="note secondary-text">No pull requests</p>;
   const narrow = isNarrow();
   return (

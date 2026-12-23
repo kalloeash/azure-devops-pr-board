@@ -72,6 +72,8 @@ assert.deepEqual(await full.locator("tbody td:nth-of-type(3)").allTextContents()
 await shoot("page");
 await full.getByRole("tab", { name: "Ready to merge" }).click();
 await count(full, 1);
+await full.getByRole("tab", { name: "Assigned to me" }).click();
+await count(full, 3);
 await full.getByRole("tab", { name: "All" }).click();
 
 /** Opens a filter, returns what there is to choose, and picks one if asked. */
@@ -94,6 +96,8 @@ assert.deepEqual(await filter("Author"), [
 ]);
 assert.ok((await filter("Tag")).includes("hardware"), "a tag that only a merged pull request has");
 await filter("Repository", "terraform-modules");
+await heading("2 open pull requests");
+assert.equal((await filter("terraform-modules"))[0], "terraform-modules", "a chosen repository is at the top");
 await heading("2 open pull requests");
 assert.deepEqual(await filter("Project", "Webshop"), ["Platform", "Warehouse", "Webshop"]);
 await heading("6 open pull requests");

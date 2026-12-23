@@ -14,7 +14,7 @@ The extension adds two things to Azure DevOps. Both show the same pull requests,
 
 You find it in the menu on the left as PR Board, below Pipelines. It shows every open pull request you have access to, and how long ago each one was opened. There is nothing to set up.
 
-The tabs show one group at a time. The filters narrow the list to projects, repositories, authors or tags, and you can choose more than one of each. Once you choose a project, the repository filter offers only the repositories of that project.
+The tabs show one group at a time. "Assigned to me" lists the pull requests that have you as a reviewer, also after you voted. The filters narrow the list to projects, repositories, authors or tags, and you can choose more than one of each. Once you choose a project, the repository filter offers only the repositories of that project. What you chose is at the top the next time you open a filter.
 
 ### The widget
 
@@ -107,6 +107,8 @@ git tag -a v0.2.0 -m v0.2.0 && git push origin v0.2.0
 The tag starts a workflow that checks the version, waits for the checks on `main`, builds the `.vsix` and publishes the release.
 
 ## Limits
+
+A pull request that is assigned to a team is not under "Assigned to me" of its members. Finding out who is in a team needs an extra permission.
 
 Every pull request needs a request of its own to read its checks. The widget therefore stops at the 50 oldest pull requests and the page at 100, and both say so when there are more.
 
