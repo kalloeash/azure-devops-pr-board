@@ -1,0 +1,447 @@
+@import "@fontsource-variable/bricolage-grotesque";
+@import "@fontsource-variable/hanken-grotesk";
+
+:root {
+  --flood: #2a1147;
+  --glow: #4a2578;
+  --on-flood: #cdbfe8;
+  --lilac: #c9b3ff;
+  --strip: #160a26;
+  --on-strip: #a79db8;
+  --page: #f6f2ec;
+  --panel: #fff;
+  --ink: #1a1026;
+  --muted: #5e556b;
+  --line: rgba(26, 16, 38, 0.14);
+  --accent: #6a35c9;
+  --ready: #1d7a4c;
+  --blocked: #b3261e;
+  /* Only read by theme.ts, to find out whether Azure DevOps is light or dark. */
+  color: var(--text-primary-color, #000);
+}
+:root.dark {
+  color-scheme: dark;
+  --flood: #23103d;
+  --glow: #3d2067;
+  --strip: #08050d;
+  --page: #0d0814;
+  --panel: #150e20;
+  --ink: #f1ecf7;
+  --muted: #aea3bf;
+  --line: rgba(241, 236, 247, 0.14);
+  --accent: #c0a6ff;
+  --ready: #6fd3a0;
+  --blocked: #ff9d8f;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+/* The SDK adds its own rule for the text colour of body, hence the class. */
+body[class] {
+  color: var(--ink);
+  font:
+    15px/1.45 "Hanken Grotesk Variable",
+    "Segoe UI",
+    sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+.bar strong,
+.counts b {
+  font-family: "Bricolage Grotesque Variable", "Segoe UI", sans-serif;
+  font-weight: 700;
+  letter-spacing: -0.02em;
+}
+button,
+select,
+input {
+  color: inherit;
+  font: inherit;
+}
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.counts {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  background: var(--strip);
+  color: #fff;
+}
+.counts:empty {
+  display: none;
+}
+.counts button {
+  position: relative;
+  text-align: left;
+}
+.counts button + button {
+  border-left: 1px solid rgba(255, 255, 255, 0.14);
+}
+.counts button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.counts button:hover:enabled {
+  background: rgba(255, 255, 255, 0.06);
+}
+.counts button[aria-pressed="true"]::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 3px;
+  background: var(--lilac);
+}
+.counts :focus-visible {
+  outline-color: var(--lilac);
+  outline-offset: -3px;
+}
+.counts span {
+  display: block;
+  color: var(--on-strip);
+}
+.counts b {
+  display: block;
+  line-height: 1.1;
+}
+
+.pulls {
+  list-style: none;
+}
+.pulls li {
+  position: relative;
+  display: grid;
+  gap: 24px;
+  align-items: center;
+  border-bottom: 1px solid var(--line);
+}
+.pulls li:hover {
+  background: color-mix(in srgb, var(--accent) 7%, transparent);
+}
+.pulls a {
+  color: inherit;
+  font-weight: 600;
+  text-decoration: none;
+}
+.pulls a::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+}
+.pulls li:hover a {
+  color: var(--accent);
+}
+.pulls a:focus-visible {
+  outline: 0;
+}
+.pulls a:focus-visible::after {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+.what {
+  min-width: 0;
+}
+.what a,
+.where,
+.state span {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.where,
+.next,
+.age,
+.note,
+#more {
+  color: var(--muted);
+  font-size: 13px;
+}
+.age {
+  text-align: right;
+  white-space: nowrap;
+}
+.status {
+  font-weight: 600;
+}
+.ready .status {
+  color: var(--ready);
+}
+.review .status {
+  color: var(--accent);
+}
+.blocked .status {
+  color: var(--blocked);
+}
+
+.page {
+  min-height: 100vh;
+  padding-bottom: 64px;
+  background: var(--page);
+}
+.hero {
+  position: relative;
+  overflow: hidden;
+  padding: 0 36px 40px;
+  background: radial-gradient(700px 420px at 78% 40%, var(--glow), transparent 72%), var(--flood);
+  color: #fff;
+}
+.hero > * {
+  position: relative;
+}
+.hero .ghost {
+  position: absolute;
+  top: -90px;
+  right: -40px;
+  width: 520px;
+  opacity: 0.06;
+}
+.node {
+  fill: var(--lilac);
+  stroke: var(--lilac);
+}
+.bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  height: 68px;
+  font-size: 20px;
+}
+.bar svg {
+  width: 24px;
+}
+.bar button {
+  margin-left: auto;
+  color: var(--on-flood);
+  font-size: 15px;
+  font-weight: 600;
+}
+.bar button:hover {
+  color: #fff;
+}
+.bar button:disabled {
+  opacity: 0.5;
+}
+.hero :focus-visible {
+  outline-color: var(--lilac);
+}
+.intro {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 480px);
+  gap: 48px;
+  align-items: center;
+  padding-top: 12px;
+}
+h1 {
+  font-size: clamp(30px, 4vw, 50px);
+  line-height: 1;
+  letter-spacing: -0.035em;
+}
+h1 em {
+  display: block;
+  color: var(--lilac);
+  font-style: normal;
+}
+.intro p {
+  max-width: 40ch;
+  margin-top: 16px;
+  color: var(--on-flood);
+  font-size: 17px;
+}
+
+.cells {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  overflow: hidden;
+  border-radius: 16px;
+  background: var(--panel);
+  color: var(--ink);
+}
+.cells label {
+  padding: 14px 16px;
+  color: var(--muted);
+  font-size: 13px;
+  font-weight: 600;
+}
+.cells label + label {
+  border-left: 1px solid var(--line);
+}
+.cells label:focus-within {
+  box-shadow: inset 0 -3px var(--accent);
+}
+.cells select {
+  display: block;
+  width: calc(100% + 4px);
+  margin-left: -4px;
+  border: 0;
+  outline: 0;
+  background: var(--panel);
+  color: var(--ink);
+  font-size: 16px;
+  text-overflow: ellipsis;
+  cursor: pointer;
+}
+
+.page .counts {
+  padding: 0 36px;
+}
+.page .counts button {
+  padding: 18px 20px 20px;
+}
+.page .counts button:first-child {
+  margin-left: -20px;
+}
+.page .counts b {
+  margin-top: 4px;
+  font-size: 30px;
+}
+.page #more:not(:empty) {
+  padding: 20px 36px 0;
+}
+.page #list {
+  padding: 0 36px;
+}
+.group {
+  display: grid;
+  grid-template-columns: 220px minmax(0, 1fr);
+  gap: 40px;
+  padding-top: 44px;
+}
+.group h2 {
+  font-size: 26px;
+  line-height: 1.05;
+}
+.group header p {
+  margin-top: 8px;
+  color: var(--muted);
+}
+.group .pulls {
+  border-top: 2px solid var(--ink);
+}
+.page .pulls li {
+  grid-template-columns: minmax(0, 1fr) 220px 60px;
+  padding: 14px 0;
+}
+.page .pulls a {
+  font-size: 17px;
+}
+.page .note {
+  padding-top: 44px;
+  font-size: 17px;
+}
+
+.widget {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  background: var(--panel);
+}
+.widget h2 {
+  overflow: hidden;
+  padding: 14px 16px 12px;
+  background: radial-gradient(420px 160px at 85% 0, var(--glow), transparent), var(--flood);
+  color: #fff;
+  font-size: 19px;
+  line-height: 1.2;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.widget .counts button {
+  padding: 8px 6px 9px 16px;
+}
+.widget .counts span {
+  font-size: 12px;
+}
+.widget .counts b {
+  font-size: 20px;
+}
+/* The widget leaves drafts out unless its settings include them. */
+.widget .counts .draft:disabled {
+  display: none;
+}
+.widget #list {
+  flex: 1;
+  overflow-y: auto;
+}
+.widget .pulls li {
+  grid-template-columns: minmax(0, 1fr) 190px 50px;
+  padding: 8px 16px;
+}
+.widget .note,
+.widget #more:not(:empty) {
+  padding: 10px 16px;
+}
+
+.panel form {
+  padding: 4px;
+}
+.panel h2 {
+  margin-bottom: 16px;
+  font-size: 19px;
+  line-height: 1.2;
+}
+.panel label {
+  display: block;
+  margin-top: 16px;
+  font-weight: 600;
+}
+.panel select,
+.panel input:not([type="checkbox"]) {
+  display: block;
+  width: 100%;
+  height: 40px;
+  margin-top: 5px;
+  padding: 0 12px;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--panel);
+  font-weight: 400;
+}
+.panel p {
+  margin-top: 4px;
+  color: var(--muted);
+  font-size: 13px;
+}
+input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  margin-right: 6px;
+  accent-color: var(--accent);
+  vertical-align: -2px;
+}
+
+@media (max-width: 900px) {
+  .intro {
+    grid-template-columns: 1fr;
+    gap: 24px;
+  }
+  .group {
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+}
+@media (max-width: 560px) {
+  .page .pulls li,
+  .widget .pulls li {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  .state .next,
+  .age {
+    display: none;
+  }
+  .widget .counts button {
+    padding-left: 12px;
+  }
+}
