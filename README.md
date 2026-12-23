@@ -56,7 +56,9 @@ Add `--tenant <id>` if your account belongs to more than one tenant. The preview
 
 ## Install it
 
-The extension is private: only organisations it is shared with can install it. Every [release](https://github.com/kalloeash/azure-devops-pr-board/releases) has the `.vsix` file attached. To put a new version out, upload that file on the [publisher page](https://marketplace.visualstudio.com/manage) of the Visual Studio Marketplace. Azure DevOps then updates every organisation that has the extension by itself. An administrator only has to approve an update that asks for more permissions.
+On the Marketplace the extension is private: only organisations it is shared with can install it. To use it in another organisation, put your own publisher in `vss-extension.json`, build the `.vsix` file with `npm ci` and `npm run package`, and upload it.
+
+Every [release](https://github.com/kalloeash/azure-devops-pr-board/releases) has the `.vsix` file attached. To put a new version out, upload that file on the [publisher page](https://marketplace.visualstudio.com/manage) of the Visual Studio Marketplace. Azure DevOps then updates every organisation that has the extension by itself. An administrator only has to approve an update that asks for more permissions.
 
 It asks for one permission, reading code. It shows people only the repositories they can already open, changes nothing, and talks only to Azure DevOps.
 
@@ -94,14 +96,14 @@ pre-commit install --install-hooks -t pre-commit -t commit-msg
 This needs [git-cliff](https://git-cliff.org). On a new branch, choose the version:
 
 ```sh
-npm version 0.2.0 --no-git-tag-version
+npm version 1.1.0 --no-git-tag-version
 ```
 
-That puts the version in `package.json` and `vss-extension.json` and writes `CHANGELOG.md` from the commit messages. Commit it as `chore(release): v0.2.0` and merge it. Then tag the merge on `main`:
+That puts the version in `package.json` and `vss-extension.json` and writes `CHANGELOG.md` from the commit messages. Commit it as `chore(release): v1.1.0` and merge it. Then tag the merge on `main`:
 
 ```sh
 git switch main && git pull
-git tag -a v0.2.0 -m v0.2.0 && git push origin v0.2.0
+git tag -a v1.1.0 -m v1.1.0 && git push origin v1.1.0
 ```
 
 The tag starts a workflow that checks the version, waits for the checks on `main`, builds the `.vsix` and publishes the release.
@@ -113,3 +115,7 @@ A pull request that is assigned to a team is not under "Assigned to me" of its m
 Every pull request needs a request of its own to read its checks. The widget therefore stops at the 50 oldest pull requests and the page at 100, and both say so when there are more.
 
 Authors and tags come from the 1000 newest pull requests, open or closed. Someone who is not among those and has nothing open is not in the list.
+
+## Licence
+
+[MIT](LICENSE)
