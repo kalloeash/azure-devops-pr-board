@@ -2,7 +2,7 @@
   "manifestVersion": 1,
   "id": "pr-board",
   "publisher": "kalloeash",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "name": "PR Board",
   "description": "Open pull requests of all your projects in one place, and what each one is waiting for.",
   "public": false,
