@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PR Board</title>
+    <link rel="stylesheet" href="style.css" />
+    <script type="module" src="page.js"></script>
+  </head>
+  <body class="page">
+    <div class="hero">
+      <svg class="ghost" viewBox="0 0 24 24" aria-hidden="true"><use href="#mark" /></svg>
+      <div class="bar">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <g
+            id="mark"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.2"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          >
+            <circle cx="6" cy="5" r="2.6" />
+            <circle cx="6" cy="19" r="2.6" />
+            <path d="M6 7.6v8.8M18 16.4V10a5 5 0 0 0-5-5h-2M13.6 2l-3 3 3 3" />
+            <circle class="node" cx="18" cy="19" r="2.6" />
+          </g>
+        </svg>
+        <strong>PR Board</strong>
+        <button id="refresh" type="button">Refresh</button>
+      </div>
+      <div class="intro">
+        <div>
+          <h1><span id="total">Loading pull requests</span> <em id="ready"></em></h1>
+          <p>From every project you have access to, sorted by what they are waiting for.</p>
+        </div>
+        <div class="cells">
+          <label
+            >Project
+            <select id="project">
+              <option value="">All</option>
+            </select></label
+          >
+          <label
+            >Author
+            <select id="author">
+              <option value="">Everyone</option>
+            </select></label
+          >
+          <label
+            >Tag
+            <select id="tag">
+              <option value="">Any</option>
+            </select></label
+          >
+        </div>
+      </div>
+    </div>
+    <div id="counts" class="counts"></div>
+    <p id="more"></p>
+    <div id="list"></div>
+  </body>
+</html>
