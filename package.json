@@ -1,6 +1,6 @@
 {
   "name": "azure-devops-pr-board",
-  "version": "0.2.0",
+  "version": "1.0.0",
   "description": "Open pull requests of every Azure DevOps project in one list",
   "private": true,
   "type": "module",
