@@ -1,0 +1,152 @@
+:root {
+  --page: #e9e9e9;
+  --tile: #f6f6f6;
+  --ink: #222;
+  --edge: #bbb;
+}
+:root.dark {
+  --page: #1f1f1f;
+  --tile: #2a2a2a;
+  --ink: #ddd;
+  --edge: #555;
+}
+
+* {
+  box-sizing: border-box;
+}
+[hidden] {
+  display: none !important;
+}
+body {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  margin: 0;
+  background: var(--page);
+  color: var(--ink);
+  font:
+    14px/1.45 "Segoe UI",
+    -apple-system,
+    sans-serif;
+}
+iframe {
+  display: block;
+  width: 100%;
+  height: 100%;
+  border: 0;
+}
+button,
+input,
+select {
+  padding: 5px 10px;
+  border: 1px solid var(--edge);
+  border-radius: 3px;
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+option {
+  color: #000;
+  background: #fff;
+}
+.ours {
+  outline: 2px dashed var(--edge);
+  outline-offset: 4px;
+}
+
+header {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+  padding: 8px 20px;
+  border-bottom: 1px solid var(--edge);
+  background: var(--tile);
+}
+header p {
+  margin: 0;
+}
+header button {
+  margin-left: auto;
+  white-space: nowrap;
+}
+.columns {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+}
+nav {
+  width: 160px;
+  padding: 10px 0;
+  border-right: 1px solid var(--edge);
+}
+nav > * {
+  display: block;
+  padding: 7px 20px;
+  color: inherit;
+  text-decoration: none;
+}
+nav span {
+  opacity: 0.6;
+}
+nav a {
+  padding-left: 34px;
+}
+nav .here {
+  background: var(--edge);
+  font-weight: 600;
+}
+main {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  padding: 16px 20px 20px;
+  overflow: auto;
+}
+#how {
+  max-width: 90ch;
+  margin: 0 0 18px;
+}
+#main {
+  flex: 1;
+}
+
+.tile {
+  position: relative;
+}
+.tile button {
+  position: absolute;
+  top: 9px;
+  right: 10px;
+  border-color: #fff;
+  color: #fff;
+}
+
+aside {
+  display: flex;
+  flex-direction: column;
+  width: 330px;
+  padding: 16px 20px;
+  border-left: 1px solid var(--edge);
+  background: var(--tile);
+  overflow: auto;
+}
+aside h2 {
+  margin: 0 0 14px;
+  font-size: 17px;
+}
+aside label {
+  margin-bottom: 14px;
+  font-weight: 600;
+}
+aside label > * {
+  display: block;
+  width: 100%;
+  margin-top: 4px;
+  font-weight: 400;
+}
+#panel {
+  flex: 1;
+  min-height: 400px;
+  margin: 8px 0 20px;
+}

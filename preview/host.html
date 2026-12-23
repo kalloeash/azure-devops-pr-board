@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>PR Board preview</title>
+    <link rel="stylesheet" href="host.css" />
+    <script type="module" src="host.js"></script>
+  </head>
+  <body>
+    <header>
+      <p>
+        <strong>Local preview, <span id="data"></span>.</strong> The grey frame stands in for Azure DevOps. Everything
+        inside the dashed line is the extension.
+      </p>
+      <button id="theme" type="button">Dark or light</button>
+    </header>
+    <div class="columns">
+      <nav>
+        <span>Overview</span>
+        <a href="/">Dashboards</a>
+        <span>Repos</span>
+        <a href="/repos">PR Board</a>
+      </nav>
+      <main>
+        <p id="how"></p>
+        <div id="main"></div>
+      </main>
+      <aside id="settings" hidden>
+        <h2>Configure widget</h2>
+        <label>Title <input id="name" /></label>
+        <label
+          >Size
+          <select id="size">
+            <option>2x2</option>
+            <option>3x2</option>
+            <option>4x2</option>
+            <option>4x3</option>
+            <option>4x4</option>
+            <option>5x4</option>
+          </select>
+        </label>
+        <div id="panel" class="ours"></div>
+        <footer><button id="save" type="button">Save</button> <button id="cancel" type="button">Cancel</button></footer>
+      </aside>
+    </div>
+  </body>
+</html>
