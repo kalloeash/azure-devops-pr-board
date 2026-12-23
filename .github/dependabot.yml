@@ -19,6 +19,15 @@ updates:
       # typescript-eslint does not support newer versions yet.
       - dependency-name: typescript
         versions: [">=6.1"]
+      # azure-devops-ui needs React 16.
+      - dependency-name: react
+        versions: [">=17"]
+      - dependency-name: react-dom
+        versions: [">=17"]
+      - dependency-name: "@types/react"
+        versions: [">=17"]
+      - dependency-name: "@types/react-dom"
+        versions: [">=17"]
 
   - package-ecosystem: github-actions
     directory: /

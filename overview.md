@@ -2,8 +2,8 @@ See the open pull requests of all your projects in one place, and what each one 
 
 ![The PR Board page](docs/page.png)
 
-The page is in the menu under Repos, as PR Board. It sorts the pull requests into ready to merge, needs a review, blocked and drafts. Press a number to see only those, press a title to open the pull request.
+The page is in the menu as PR Board, below Pipelines. It sorts the pull requests into ready to merge, needs review, waiting and drafts, and shows how long ago each one was opened. Filter on projects, repositories, authors and tags, and press a title to open the pull request.
 
-For a team dashboard, add the widget "Open pull requests". In its settings you choose one project or all of them, an author, a tag, and whether drafts count.
+For a team dashboard, add the widget "Open pull requests". In its settings you choose a project, a repository, an author, a tag, and whether drafts count.
 
 The extension only reads. People see the repositories they already have access to, and no data leaves Azure DevOps.

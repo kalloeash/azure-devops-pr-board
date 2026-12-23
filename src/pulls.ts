@@ -1,11 +1,18 @@
+export interface Repository {
+  id: string;
+  name: string;
+  project: { id: string; name: string };
+  isDisabled?: boolean;
+}
+
 export interface PullRequest {
   pullRequestId: number;
   title: string;
   creationDate: string;
   isDraft: boolean;
   mergeStatus?: string;
-  createdBy: { displayName: string };
-  repository: { name: string; project: { id: string; name: string } };
+  createdBy: { id: string; displayName: string };
+  repository: Repository;
   reviewers?: { vote: number }[];
   labels?: { name: string }[];
 }
@@ -16,12 +23,15 @@ export interface PolicyEvaluation {
   context?: { isExpired?: boolean; buildId?: number } | null;
 }
 
+/** Ids, and names for tags. An empty list lets everything through. */
 export interface Filter {
-  project?: string;
-  author?: string;
-  tag?: string;
-  drafts?: boolean;
+  projects: string[];
+  repositories: string[];
+  authors: string[];
+  tags: string[];
 }
+
+export const NO_FILTER: Filter = { projects: [], repositories: [], authors: [], tags: [] };
 
 // Policy type ids are the same in every organisation, their names can be translated.
 const BUILD = "0609b952-1397-4640-95ec-e00a01b2c241";
@@ -31,35 +41,31 @@ const REVIEW = [
   "fd2167ab-b0be-447a-8ec8-39368250530e", // reviewers required for certain files
 ];
 
-/** What a pull request is waiting for, in the order the groups are shown. */
+/** What a pull request needs next, in the order the groups are shown. */
 export const GROUPS = {
-  ready: { label: "Ready to merge", short: "Ready", about: "Nothing is holding these back. Merge them." },
-  review: { label: "Needs a review", short: "Review", about: "Someone has to read and approve these." },
-  blocked: {
-    label: "Blocked",
-    short: "Blocked",
-    about: "Something is in the way. Each line says what to do about it.",
-  },
-  draft: { label: "Drafts", short: "Drafts", about: "The author is still working on these." },
+  ready: "Ready to merge",
+  review: "Needs review",
+  waiting: "Waiting",
+  draft: "Drafts",
 } as const;
 
 export type Group = keyof typeof GROUPS;
 
 export const STATUS = {
-  conflict: { group: "blocked", label: "Merge conflict", next: "Resolve it with the target branch" },
-  rejected: { group: "blocked", label: "Rejected", next: "A reviewer voted against it" },
-  failed: { group: "blocked", label: "Build failed", next: "Fix the build" },
-  author: { group: "blocked", label: "Waiting for author", next: "A reviewer asked for changes" },
-  comments: { group: "blocked", label: "Open comments", next: "Resolve the comments" },
-  expired: { group: "blocked", label: "Build expired", next: "Queue the build again" },
-  policy: { group: "blocked", label: "Policy not met", next: "Open it to see which one" },
-  waiting: { group: "blocked", label: "Build not started", next: "Start the build" },
-  running: { group: "blocked", label: "Build running", next: "Merge it when the build passes" },
-  unknown: { group: "blocked", label: "Checks unavailable", next: "Open it to see the checks" },
-  review: { group: "review", label: "Needs review", next: "Read it and vote" },
-  ready: { group: "ready", label: "Ready", next: "Complete the pull request" },
-  draft: { group: "draft", label: "Draft", next: "Nothing to do yet" },
-} as const satisfies Record<string, { group: Group; label: string; next: string }>;
+  ready: { group: "ready", label: "Ready to merge" },
+  review: { group: "review", label: "Needs review" },
+  conflict: { group: "waiting", label: "Merge conflict" },
+  rejected: { group: "waiting", label: "Rejected" },
+  failed: { group: "waiting", label: "Build failed" },
+  author: { group: "waiting", label: "Waiting for author" },
+  comments: { group: "waiting", label: "Open comments" },
+  expired: { group: "waiting", label: "Build expired" },
+  policy: { group: "waiting", label: "Policy not met" },
+  notStarted: { group: "waiting", label: "Build not started" },
+  running: { group: "waiting", label: "Build running" },
+  unknown: { group: "waiting", label: "Checks unavailable" },
+  draft: { group: "draft", label: "Draft" },
+} as const satisfies Record<string, { group: Group; label: string }>;
 
 export type Status = keyof typeof STATUS;
 
@@ -77,7 +83,7 @@ export function statusOf(pr: PullRequest, evaluations: PolicyEvaluation[] | null
   if (!evaluations) return "unknown";
   if (blocking.some((e) => e.configuration.type.id === COMMENTS && e.status !== "approved")) return "comments";
   if (builds.some((e) => e.context?.isExpired)) return "expired";
-  if (builds.some((e) => e.status === "queued" && !e.context?.buildId)) return "waiting";
+  if (builds.some((e) => e.status === "queued" && !e.context?.buildId)) return "notStarted";
 
   const unmet = blocking.filter((e) => e.status !== "approved");
   if (unmet.some((e) => REVIEW.includes(e.configuration.type.id))) return "review";
@@ -87,21 +93,28 @@ export function statusOf(pr: PullRequest, evaluations: PolicyEvaluation[] | null
 }
 
 /** Oldest first: those are the ones that get forgotten. */
-export function select(prs: PullRequest[], { project, author, tag, drafts = true }: Filter): PullRequest[] {
-  const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+export function select(prs: PullRequest[], { projects, repositories, authors, tags }: Filter): PullRequest[] {
+  const allows = (chosen: string[], ...values: string[]) => !chosen.length || values.some((v) => chosen.includes(v));
   return prs
     .filter(
       (pr) =>
-        (!project || pr.repository.project.name === project) &&
-        (!author || pr.createdBy.displayName.toLowerCase().includes(author.toLowerCase())) &&
-        (!tag || (pr.labels ?? []).some((l) => same(l.name, tag))) &&
-        (drafts || !pr.isDraft),
+        allows(projects, pr.repository.project.id) &&
+        allows(repositories, pr.repository.id) &&
+        allows(authors, pr.createdBy.id) &&
+        allows(tags, ...(pr.labels ?? []).map((l) => l.name)),
     )
     .sort((a, b) => a.creationDate.localeCompare(b.creationDate));
 }
 
-export function age(date: string, now = Date.now()): string {
-  const days = Math.floor((now - Date.parse(date)) / 86_400_000);
-  if (days < 1) return "today";
-  return days === 1 ? "1 day" : `${days} days`;
+export function openPullRequests(count: number): string {
+  return `${count} open pull request${count === 1 ? "" : "s"}`;
+}
+
+const startOfDay = (time: number) => new Date(time).setHours(0, 0, 0, 0);
+
+/** "Today", "Yesterday", "34 days ago". */
+export function opened(pr: PullRequest, now = Date.now()): string {
+  const days = Math.round((startOfDay(now) - startOfDay(Date.parse(pr.creationDate))) / 86_400_000);
+  const text = new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(-days, "day");
+  return text[0].toUpperCase() + text.slice(1);
 }

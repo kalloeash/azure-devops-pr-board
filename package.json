@@ -20,13 +20,16 @@
     "version": "node release.mjs"
   },
   "dependencies": {
-    "azure-devops-extension-sdk": "5.0.0"
+    "azure-devops-extension-sdk": "5.0.0",
+    "azure-devops-ui": "2.283.0",
+    "react": "16.14.0",
+    "react-dom": "16.14.0"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
-    "@fontsource-variable/bricolage-grotesque": "5.3.2",
-    "@fontsource-variable/hanken-grotesk": "5.3.1",
     "@types/node": "26.6.12",
+    "@types/react": "16.14.72",
+    "@types/react-dom": "16.9.25",
     "esbuild": "0.28.2",
     "eslint": "10.17.0",
     "playwright": "1.66.1",
