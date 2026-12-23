@@ -34,7 +34,9 @@ function pull(id, days, repo, author, title, policies, extra = {}) {
   };
 }
 
-const vote = (v) => ({ reviewers: [{ vote: v }] });
+export const SAMPLE_USER = "Daan Visser";
+const vote = (v) => ({ reviewers: [{ id: "Sofia Marin", vote: v }] });
+const assigned = { reviewers: [{ id: SAMPLE_USER, vote: 0 }] };
 const tags = (...names) => ({ labels: names.map((name) => ({ name })) });
 
 // Newest first, like Azure DevOps.
@@ -54,6 +56,7 @@ const pulls = [
   ),
   pull(446, 12, "storefront", "Tomasz Kowal", "Remember the chosen delivery slot", [passed, waiting], {
     mergeStatus: "conflicts",
+    ...assigned,
   }),
   pull(
     450,
@@ -74,7 +77,7 @@ const pulls = [
     vote(10),
   ),
   pull(461, 4, "checkout-api", "Noor de Wit", "Return 409 when a basket was already paid", [passed, waiting], vote(-5)),
-  pull(463, 3, "checkout-api", "Tomasz Kowal", "Allow <b> tags in order notes", [passed, waiting]),
+  pull(463, 3, "checkout-api", "Tomasz Kowal", "Allow <b> tags in order notes", [passed, waiting], assigned),
   pull(
     466,
     2,
@@ -85,7 +88,7 @@ const pulls = [
     tags("dependencies"),
   ),
   pull(467, 1, "terraform-modules", "Lena Fischer", "Try out ephemeral agents", [], { isDraft: true }),
-  pull(468, 0, "storefront", "Lena Fischer", "Fix the focus order in the menu", [passed, waiting]),
+  pull(468, 0, "storefront", "Lena Fischer", "Fix the focus order in the menu", [passed, waiting], assigned),
 ].reverse();
 
 // Merged ones only add choices to the filters.

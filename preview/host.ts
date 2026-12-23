@@ -17,6 +17,7 @@ const size = byId<HTMLSelectElement>("size");
 // "This project" is the project of the newest pull request.
 const newest = await fetch("/ado/_apis/git/pullrequests?searchCriteria.status=active&$top=1&api-version=7.1");
 const project = ((await newest.json()) as { value: PullRequest[] }).value[0]?.repository.project;
+const user = { id: await (await fetch("/user")).text() };
 const dark = localStorage.getItem("theme") === "dark";
 
 /** Opens a page of the extension and returns the object it registered. */
@@ -37,7 +38,7 @@ function open<T>(parent: HTMLElement, page: string, registered?: string): Promis
           contributionId: registered,
           context: {
             extension: { id: "preview" },
-            user: {},
+            user,
             host: { name: "preview" },
             pageContext: { webContext: { project, team: {} } },
           },

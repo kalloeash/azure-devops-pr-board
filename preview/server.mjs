@@ -7,7 +7,7 @@ import { extname, join, normalize } from "node:path";
 import { parseArgs } from "node:util";
 import { build } from "esbuild";
 import "../build.mjs";
-import { sampleAnswer } from "./sample.mjs";
+import { sampleAnswer, SAMPLE_USER } from "./sample.mjs";
 
 const PORT = Number(process.env.PORT ?? 4173);
 const AZURE_DEVOPS = "499b84ac-1321-427f-aa17-267ca6975798";
@@ -47,6 +47,14 @@ const host = await build({
   target: "es2022",
 });
 
+async function userId() {
+  if (!org) return SAMPLE_USER;
+  const response = await fetch(`https://dev.azure.com/${org}/_apis/connectionData`, {
+    headers: { Authorization: `Bearer ${token}` },
+  });
+  return (await response.json()).authenticatedUser.id;
+}
+
 async function answer(url) {
   if (url.pathname.startsWith("/ado/")) {
     const target = `https://dev.azure.com/${org}${url.pathname.slice(4)}${url.search}`;
@@ -61,6 +69,7 @@ async function answer(url) {
     return { status: response.status, type: "application/json", body: await response.text() };
   }
   if (url.pathname === "/source") return { body: org ? `live data of ${org}, read-only` : "sample data" };
+  if (url.pathname === "/user") return { body: await userId() };
   if (url.pathname === "/host.js") return { type: TYPES[".js"], body: host.outputFiles[0].contents };
   if (!extname(url.pathname)) return { type: TYPES[".html"], body: await readFile("preview/host.html") };
   const file = join(url.pathname.startsWith("/dist/") ? "." : "preview", normalize(url.pathname));

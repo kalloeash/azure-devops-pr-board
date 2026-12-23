@@ -33,6 +33,18 @@ body {
   justify-content: flex-start;
 }
 
+/* The project above its repositories, in line with their checkboxes. */
+.bolt-list-box-row:not(.bolt-list-box-divider-row) + .bolt-list-box-header-row {
+  margin-top: 8px;
+}
+.bolt-list-box-header-row .bolt-header-cell {
+  min-width: 0 !important;
+  padding: 0;
+}
+.bolt-list-box-header-row .bolt-list-box-header {
+  margin-left: -8px;
+}
+
 .widget h2 {
   flex-shrink: 0;
   margin: 0;
