@@ -1,0 +1,7 @@
+# The shared workflows are used by exact version tag, everything else by commit.
+rules:
+  unpinned-uses:
+    config:
+      policies:
+        kalloeash/github-actions-templates/*: ref-pin
+        "*": hash-pin

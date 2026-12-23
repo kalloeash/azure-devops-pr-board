@@ -1,0 +1,42 @@
+name: ci
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+# A new push to a pull request replaces the run before it. Runs on main always finish.
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    uses: kalloeash/github-actions-templates/.github/workflows/node-build-and-test.yml@v0.9.0
+
+  browser:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx playwright install --with-deps chromium
+      - run: npm run test:browser
+
+  hooks:
+    uses: kalloeash/github-actions-templates/.github/workflows/precommit-run.yml@v0.9.0
+
+  secrets:
+    uses: kalloeash/github-actions-templates/.github/workflows/security-secret-scan.yml@v0.9.0
+
+  dependencies:
+    uses: kalloeash/github-actions-templates/.github/workflows/security-dependency-scan.yml@v0.9.0

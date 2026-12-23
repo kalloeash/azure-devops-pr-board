@@ -1,0 +1,14 @@
+# Vulnerabilities are also found in versions that have not changed, so this looks again every week.
+name: dependency-scan
+
+on:
+  schedule:
+    - cron: "17 5 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dependencies:
+    uses: kalloeash/github-actions-templates/.github/workflows/security-dependency-scan.yml@v0.9.0
