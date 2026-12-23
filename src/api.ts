@@ -1,9 +1,13 @@
-import type { PolicyEvaluation, PullRequest } from "./pulls.ts";
+import type { PolicyEvaluation, PullRequest, Repository } from "./pulls.ts";
 
 const PAGE = 100;
+const HISTORY = 1000;
 
 export interface Api {
-  openPullRequests(projectId?: string): Promise<PullRequest[]>;
+  openPullRequests(): Promise<PullRequest[]>;
+  /** The newest pull requests, also the closed ones: they tell who opens them and which tags are in use. Empty when they cannot be read. */
+  recentPullRequests(): Promise<PullRequest[]>;
+  repositories(): Promise<Repository[]>;
   evaluations(pr: PullRequest): Promise<PolicyEvaluation[] | null>;
   linkTo(pr: PullRequest): string;
 }
@@ -20,10 +24,10 @@ export function createApi(baseUrl: string, getToken: () => Promise<string>): Api
   }
 
   return {
-    async openPullRequests(projectId) {
+    async openPullRequests() {
       const all: PullRequest[] = [];
       for (;;) {
-        const page = await get<PullRequest>(`${projectId ? `${projectId}/` : ""}_apis/git/pullrequests`, {
+        const page = await get<PullRequest>("_apis/git/pullrequests", {
           "searchCriteria.status": "active",
           $top: String(PAGE),
           $skip: String(all.length),
@@ -32,6 +36,19 @@ export function createApi(baseUrl: string, getToken: () => Promise<string>): Api
         all.push(...page);
         if (page.length < PAGE) return all;
       }
+    },
+
+    recentPullRequests() {
+      return get<PullRequest>("_apis/git/pullrequests", {
+        "searchCriteria.status": "all",
+        $top: String(HISTORY),
+        "api-version": "7.1",
+      }).catch(() => []);
+    },
+
+    async repositories() {
+      const all = await get<Repository>("_apis/git/repositories", { "api-version": "7.1" });
+      return all.filter((r) => !r.isDisabled);
     },
 
     evaluations(pr) {

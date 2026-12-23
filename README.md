@@ -12,13 +12,13 @@ The extension adds two things to Azure DevOps. Both show the same pull requests,
 
 ### The page
 
-You find it in the menu on the left, under Repos, as PR Board. It shows every open pull request you have access to. There is nothing to set up.
+You find it in the menu on the left as PR Board, below Pipelines. It shows every open pull request you have access to, and how long ago each one was opened. There is nothing to set up.
 
-The numbers in the dark bar work as buttons. Press "Needs a review" to see only those, press it again to see everything. Project, author and tag narrow the list further.
+The tabs show one group at a time. The filters narrow the list to projects, repositories, authors or tags, and you can choose more than one of each. Once you choose a project, the repository filter offers only the repositories of that project.
 
 ### The widget
 
-A smaller version for a team dashboard. Open the dashboard, choose Edit, add the widget "Open pull requests" and choose Configure to decide what it lists: this project or all of them, one author, one tag, with or without drafts.
+A smaller version for a team dashboard. Open the dashboard, choose Edit, add the widget "Open pull requests" and choose Configure to decide what it lists: one project or all of them, a repository, an author, a tag, with or without drafts.
 
 ![The widget with sample data](docs/widget.png)
 
@@ -26,14 +26,14 @@ A smaller version for a team dashboard. Open the dashboard, choose Edit, add the
 
 ## What the groups mean
 
-| Group | In the widget | What is going on | Who can move it |
-|---|---|---|---|
-| Ready to merge | Ready | Every required check and approval is in | Whoever merges |
-| Needs a review | Review | A required approval is missing, or nobody has approved yet | A reviewer |
-| Blocked | Blocked | Merge conflict, a build that failed, expired or never started, open comments, a reviewer who asked for changes, or another policy that is not met | Usually the author |
-| Drafts | Drafts | The author has not published it | The author |
+| Group | What is going on | Who can move it |
+|---|---|---|
+| Ready to merge | Every required check and approval is in | Whoever merges |
+| Needs review | A required approval is missing, or nobody has approved yet | A reviewer |
+| Waiting | Merge conflict, a build that failed, expired, never started or still runs, open comments, a reviewer who asked for changes, or another policy that is not met | Usually the author |
+| Drafts | The author has not published it | The author |
 
-A pull request can have more than one problem. The list shows the one to solve first. Only policies marked as required count. While a build runs, a pull request without the required approvals is listed under needs a review, because reading it does not have to wait. If the build is all that is left, it is listed as blocked.
+A pull request can have more than one problem. The list shows the one to solve first. Only policies marked as required count. While a build runs, a pull request without the required approvals is listed under needs review, because reading it does not have to wait. If the build is all that is left, it is listed under waiting.
 
 ## See it on your own machine
 
@@ -56,18 +56,21 @@ Add `--tenant <id>` if your account belongs to more than one tenant. The preview
 
 ## Install it
 
-Not possible yet. The extension first needs a registered publisher on the Visual Studio Marketplace, and it has only run in the preview, not in a real organisation. Every [release](https://github.com/kalloeash/azure-devops-pr-board/releases) will have the `.vsix` file attached, and `npm run package` builds one on your own machine. Neither uploads anything to the Marketplace.
+The extension is private: only organisations it is shared with can install it. Every [release](https://github.com/kalloeash/azure-devops-pr-board/releases) has the `.vsix` file attached. To put a new version out, upload that file on the [publisher page](https://marketplace.visualstudio.com/manage) of the Visual Studio Marketplace. Azure DevOps then updates every organisation that has the extension by itself. An administrator only has to approve an update that asks for more permissions.
 
-Once installed it asks for one permission, reading code. It shows people only the repositories they can already open, changes nothing, and talks only to Azure DevOps.
+It asks for one permission, reading code. It shows people only the repositories they can already open, changes nothing, and talks only to Azure DevOps.
 
 ## Change it
 
 | Where | What |
 |---|---|
 | `src/pulls.ts` | Decides which status and group a pull request gets |
-| `src/page.ts`, `src/widget.ts`, `src/settings-panel.ts` | The three screens |
-| `src/list.ts`, `src/style.css` | The list, the numbers and how everything looks |
+| `src/page.tsx`, `src/widget.tsx`, `src/settings-panel.tsx` | The three screens |
+| `src/list.tsx` | The tabs and the table, shared by the page and the widget |
+| `src/choices.ts` | What the filters offer |
 | `preview/` | The imitation of Azure DevOps and the sample data, not part of the package |
+
+The screens are built with [azure-devops-ui](https://developer.microsoft.com/en-us/azure-devops/), the components Azure DevOps itself uses. They need React 16.
 
 ```sh
 npm run typecheck                 # types
@@ -106,3 +109,5 @@ The tag starts a workflow that checks the version, waits for the checks on `main
 ## Limits
 
 Every pull request needs a request of its own to read its checks. The widget therefore stops at the 50 oldest pull requests and the page at 100, and both say so when there are more.
+
+Authors and tags come from the 1000 newest pull requests, open or closed. Someone who is not among those and has nothing open is not in the list.

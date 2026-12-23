@@ -21,40 +21,44 @@ const shoot = (name, part = page.locator("#main iframe")) =>
 const widget = page.frameLocator('iframe[src$="widget.html"]');
 const panel = page.frameLocator('iframe[src$="settings-panel.html"]');
 const full = page.frameLocator('iframe[src$="page.html"]');
-const title = (text) => widget.getByRole("heading", { name: text, exact: true }).waitFor();
+const rows = (frame) => frame.locator("tbody a");
+/** Waits until the list has exactly this many pull requests. */
+async function count(frame, n) {
+  for (let i = 0; i < 100 && (await rows(frame).count()) !== n; i++) await page.waitForTimeout(50);
+  assert.equal(await rows(frame).count(), n);
+}
 
 await page.goto(preview);
-await title("Open pull requests (9)");
-assert.equal(await widget.locator("li b").count(), 0, "a title is shown as text");
+await count(widget, 9);
+assert.equal(await widget.locator("td b").count(), 0, "a title is shown as text");
 await shoot("widget");
-await widget.getByRole("button", { name: "Blocked 5" }).click();
-assert.equal(await widget.locator("li").count(), 5);
-await widget.getByRole("button", { name: "Blocked 5" }).click();
-assert.equal(await widget.locator("li").count(), 9);
+await widget.getByRole("tab", { name: "Waiting" }).click();
+await count(widget, 5);
+await widget.getByRole("tab", { name: "All" }).click();
 
 await page.getByRole("button", { name: "Configure" }).click();
-await panel.getByLabel("Author").fill("renovate");
-await panel.getByLabel("Author").press("Tab");
-await title("Open pull requests (3)");
-await panel.getByLabel("Pull requests from").selectOption("project");
-await title("Open pull requests (2)");
+await panel.getByLabel("Author").selectOption("Renovate");
+await count(widget, 3);
+await panel.getByLabel("Project").selectOption("Webshop");
+await count(widget, 2);
+assert.deepEqual(await panel.getByLabel("Repository").locator("option").allTextContents(), [
+  "All repositories",
+  "Webshop / checkout-api",
+  "Webshop / mobile-app",
+  "Webshop / storefront",
+]);
 await shoot("settings", panel.locator("form"));
 await page.getByRole("button", { name: "Save" }).click();
 await page.locator("#settings").waitFor({ state: "hidden" });
 await page.reload();
-await title("Open pull requests (2)");
+await count(widget, 2);
 
-await page.goto(`${preview}/repos`);
-const heading = (text) => full.getByRole("heading", { level: 1, name: text }).waitFor();
-await heading("10 open pull requests, 1 ready to merge.");
-assert.deepEqual(await full.locator(".group h2").allTextContents(), [
+await page.goto(`${preview}/board`);
+const heading = (text) => full.getByRole("heading", { level: 1, name: text, exact: true }).waitFor();
+await heading("10 open pull requests");
+await count(full, 10);
+assert.deepEqual(await full.locator("tbody td:nth-of-type(3)").allTextContents(), [
   "Ready to merge",
-  "Needs a review",
-  "Blocked",
-  "Drafts",
-]);
-assert.deepEqual(await full.locator(".status").allTextContents(), [
-  "Ready",
   "Needs review",
   "Needs review",
   "Needs review",
@@ -66,16 +70,43 @@ assert.deepEqual(await full.locator(".status").allTextContents(), [
   "Draft",
 ]);
 await shoot("page");
-await full.getByRole("button", { name: "Ready to merge 1" }).click();
-assert.equal(await full.locator(".group").count(), 1);
-await full.getByLabel("Project").selectOption("Webshop");
-await heading("6 open pull requests, none ready to merge.");
-assert.equal(await full.locator(".group").count(), 2, "an empty group is not kept as filter");
-await full.getByRole("button", { name: "Refresh" }).click();
-await heading("6 open pull requests, none ready to merge.");
+await full.getByRole("tab", { name: "Ready to merge" }).click();
+await count(full, 1);
+await full.getByRole("tab", { name: "All" }).click();
+
+/** Opens a filter, returns what there is to choose, and picks one if asked. */
+async function filter(name, pick) {
+  await full.getByRole("button", { name }).first().click();
+  const options = full.getByRole("option");
+  await options.first().waitFor();
+  const texts = await options.allTextContents();
+  if (pick) await full.getByRole("option", { name: pick }).click();
+  await page.keyboard.press("Escape");
+  return texts;
+}
+assert.deepEqual(await filter("Author"), [
+  "Daan Visser",
+  "Lena Fischer",
+  "Noor de Wit",
+  "Renovate",
+  "Sofia Marin",
+  "Tomasz Kowal",
+]);
+assert.ok((await filter("Tag")).includes("hardware"), "a tag that only a merged pull request has");
+await filter("Repository", "terraform-modules");
+await heading("2 open pull requests");
+assert.deepEqual(await filter("Project", "Webshop"), ["Platform", "Warehouse", "Webshop"]);
+await heading("6 open pull requests");
+assert.deepEqual(
+  (await filter("Repository")).filter((text) => text !== "Webshop"),
+  ["checkout-api", "mobile-app", "storefront"],
+);
+await full.getByRole("menuitem", { name: "Refresh" }).click();
+await heading("6 open pull requests");
 
 await page.getByRole("button", { name: "Dark or light" }).click();
-await heading("10 open pull requests, 1 ready to merge.");
+await heading("10 open pull requests");
+await count(full, 10);
 await shoot("page-dark");
 
 await page.route("**/_apis/git/pullrequests*", (route) =>

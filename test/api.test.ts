@@ -30,10 +30,15 @@ test("reads every page", async (t) => {
   assert.equal(urls[0].pathname, "/example/_apis/git/pullrequests");
 });
 
-test("asks one project when told to", async (t) => {
-  const urls = answer(t, () => Response.json({ value: [] }));
-  await api.openPullRequests("p1");
-  assert.equal(urls[0].pathname, "/example/p1/_apis/git/pullrequests");
+test("leaves out disabled repositories", async (t) => {
+  answer(t, () => Response.json({ value: [{ id: "r1" }, { id: "r2", isDisabled: true }] }));
+  assert.deepEqual(await api.repositories(), [{ id: "r1" }]);
+});
+
+test("the page works without the closed pull requests", async (t) => {
+  const urls = answer(t, () => new Response("", { status: 500 }));
+  assert.deepEqual(await api.recentPullRequests(), []);
+  assert.equal(urls[0].searchParams.get("searchCriteria.status"), "all");
 });
 
 test("an expired sign-in is an error, not an empty list", async (t) => {

@@ -1,6 +1,14 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { age, select, statusOf, type PolicyEvaluation, type PullRequest } from "../src/pulls.ts";
+import {
+  NO_FILTER,
+  opened,
+  openPullRequests,
+  select,
+  statusOf,
+  type PolicyEvaluation,
+  type PullRequest,
+} from "../src/pulls.ts";
 import { readSettings, writeSettings } from "../src/settings.ts";
 
 const BUILD = "0609b952-1397-4640-95ec-e00a01b2c241";
@@ -14,8 +22,8 @@ const pr = (extra: Partial<PullRequest> = {}): PullRequest => ({
   creationDate: "2026-12-01T10:00:00Z",
   isDraft: false,
   mergeStatus: "succeeded",
-  createdBy: { displayName: "Noor de Wit" },
-  repository: { name: "storefront", project: { id: "p1", name: "Webshop" } },
+  createdBy: { id: "noor", displayName: "Noor de Wit" },
+  repository: { id: "r1", name: "storefront", project: { id: "p1", name: "Webshop" } },
   ...extra,
 });
 const policy = (id: string, status: string, isBlocking = true, isExpired = false): PolicyEvaluation => ({
@@ -34,7 +42,7 @@ test("status", () => {
   assert.equal(statusOf(pr(votes(-5)), [passed]), "author");
   assert.equal(statusOf(pr(), [passed, policy(COMMENTS, "rejected")]), "comments");
   assert.equal(statusOf(pr(), [policy(BUILD, "queued", true, true)]), "expired");
-  assert.equal(statusOf(pr(), [policy(BUILD, "queued"), policy(REVIEWERS, "queued")]), "waiting");
+  assert.equal(statusOf(pr(), [policy(BUILD, "queued"), policy(REVIEWERS, "queued")]), "notStarted");
   assert.equal(statusOf(pr(), [policy(BUILD, "running"), policy(REVIEWERS, "queued")]), "review", "reading can start");
   assert.equal(statusOf(pr(votes(10)), [policy(BUILD, "running"), policy(REVIEWERS, "approved")]), "running");
   assert.equal(statusOf(pr(votes(10)), [policy(BUILD, "running"), policy(WORK_ITEMS, "rejected")]), "policy");
@@ -58,29 +66,47 @@ test("unreadable checks are never shown as ready", () => {
 });
 
 test("filters, oldest first", () => {
+  const other = { id: "r2", name: "pipelines", project: { id: "p2", name: "Platform" } };
   const all = [
-    pr({ pullRequestId: 1, creationDate: "2026-12-03T00:00:00Z", labels: [{ name: "Security" }] }),
-    pr({ pullRequestId: 2, creationDate: "2026-12-01T00:00:00Z", createdBy: { displayName: "Renovate" } }),
-    pr({ pullRequestId: 3, creationDate: "2026-12-02T00:00:00Z", isDraft: true }),
+    pr({ pullRequestId: 1, creationDate: "2026-12-03T00:00:00Z", labels: [{ name: "security" }] }),
+    pr({ pullRequestId: 2, creationDate: "2026-12-01T00:00:00Z", createdBy: { id: "bot", displayName: "Renovate" } }),
+    pr({ pullRequestId: 3, creationDate: "2026-12-02T00:00:00Z", repository: other }),
   ];
-  const ids = (filter = {}) => select(all, filter).map((p) => p.pullRequestId);
+  const ids = (filter = {}) => select(all, { ...NO_FILTER, ...filter }).map((p) => p.pullRequestId);
   assert.deepEqual(ids(), [2, 3, 1]);
-  assert.deepEqual(ids({ drafts: false }), [2, 1]);
-  assert.deepEqual(ids({ author: "renov" }), [2]);
-  assert.deepEqual(ids({ tag: "security" }), [1]);
-  assert.deepEqual(ids({ project: "Other" }), []);
+  assert.deepEqual(ids({ projects: ["p2"] }), [3]);
+  assert.deepEqual(ids({ projects: ["p1", "p2"] }), [2, 3, 1]);
+  assert.deepEqual(ids({ repositories: ["r1"] }), [2, 1]);
+  assert.deepEqual(ids({ authors: ["bot"] }), [2]);
+  assert.deepEqual(ids({ tags: ["security"] }), [1]);
+  assert.deepEqual(ids({ projects: ["p2"], tags: ["security"] }), []);
 });
 
-test("age", () => {
-  const now = Date.parse("2026-12-10T12:00:00Z");
-  assert.equal(age("2026-12-10T01:00:00Z", now), "today");
-  assert.equal(age("2026-12-09T01:00:00Z", now), "1 day");
-  assert.equal(age("2026-12-01T01:00:00Z", now), "9 days");
+test("days since it was opened count midnights", () => {
+  const now = new Date(2026, 11, 10, 1).getTime();
+  const on = (month: number, day: number) =>
+    opened(pr({ creationDate: new Date(2026, month, day, 23).toISOString() }), now);
+  assert.equal(opened(pr({ creationDate: new Date(now).toISOString() }), now), "Today");
+  assert.equal(on(11, 9), "Yesterday");
+  assert.equal(on(11, 1), "9 days ago");
+  assert.equal(on(9, 1), "70 days ago", "also when the clock changed in between");
+});
+
+test("the title counts", () => {
+  assert.equal(openPullRequests(0), "0 open pull requests");
+  assert.equal(openPullRequests(1), "1 open pull request");
 });
 
 test("settings survive a round trip and a new widget gets defaults", () => {
-  const settings = { scope: "project", author: "Renovate", tag: "", drafts: true } as const;
+  const settings = { ...NO_FILTER, projects: ["p1"], drafts: true };
   assert.deepEqual(readSettings(writeSettings(settings).data), settings);
-  assert.equal(readSettings(null).scope, "all");
-  assert.equal(readSettings("").drafts, false);
+  assert.deepEqual(readSettings(null), { ...NO_FILTER, drafts: false });
+  assert.deepEqual(readSettings(""), readSettings(null));
+});
+
+test("a widget saved by version 0.1.0 still opens", () => {
+  const old = JSON.stringify({ scope: "project", author: "Renovate", tag: "", drafts: true });
+  const settings = readSettings(old);
+  assert.equal(settings.drafts, true);
+  assert.equal(select([pr()], settings).length, 1);
 });

@@ -1,7 +1,6 @@
-export interface Settings {
-  scope: "project" | "all";
-  author: string;
-  tag: string;
+import { NO_FILTER, type Filter } from "./pulls.ts";
+
+export interface Settings extends Filter {
   drafts: boolean;
 }
 
@@ -10,7 +9,7 @@ export interface CustomSettings {
   version: { major: number; minor: number; patch: number };
 }
 
-const DEFAULTS: Settings = { scope: "all", author: "", tag: "", drafts: false };
+const DEFAULTS: Settings = { ...NO_FILTER, drafts: false };
 
 /** A new widget has no saved settings: `data` is then null or empty. */
 export function readSettings(data?: string | null): Settings {
@@ -18,5 +17,5 @@ export function readSettings(data?: string | null): Settings {
 }
 
 export function writeSettings(settings: Settings): CustomSettings {
-  return { data: JSON.stringify(settings), version: { major: 1, minor: 0, patch: 0 } };
+  return { data: JSON.stringify(settings), version: { major: 2, minor: 0, patch: 0 } };
 }

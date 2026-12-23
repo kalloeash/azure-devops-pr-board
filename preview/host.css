@@ -1,11 +1,11 @@
 :root {
-  --page: #e9e9e9;
-  --tile: #f6f6f6;
+  --page: #fff;
+  --tile: #f4f4f4;
   --ink: #222;
   --edge: #bbb;
 }
 :root.dark {
-  --page: #1f1f1f;
+  --page: #201f1e;
   --tile: #2a2a2a;
   --ink: #ddd;
   --edge: #555;
@@ -75,7 +75,7 @@ header button {
   min-height: 0;
 }
 nav {
-  width: 160px;
+  width: 190px;
   padding: 10px 0;
   border-right: 1px solid var(--edge);
 }
@@ -118,8 +118,6 @@ main {
   position: absolute;
   top: 9px;
   right: 10px;
-  border-color: #fff;
-  color: #fff;
 }
 
 aside {

@@ -3,17 +3,11 @@ import { channelManager } from "../node_modules/azure-devops-extension-sdk/esm/X
 import type { Widget, WidgetConfiguration, WidgetSettings } from "../src/dashboard.ts";
 import type { PullRequest } from "../src/pulls.ts";
 import type { CustomSettings } from "../src/settings.ts";
+import { DARK, LIGHT } from "./themes.ts";
 
 interface Saved extends WidgetSettings {
   size: string;
 }
-
-const DARK = {
-  "background-color": "#1b1a19",
-  "text-primary-color": "rgba(255, 255, 255, .9)",
-  "text-secondary-color": "rgba(255, 255, 255, .6)",
-  "communication-foreground": "#6cb8f6",
-};
 
 const byId = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const main = byId("main");
@@ -48,7 +42,7 @@ function open<T>(parent: HTMLElement, page: string, registered?: string): Promis
             pageContext: { webContext: { project, team: {} } },
           },
           initialConfig: {},
-          themeData: dark ? DARK : {},
+          themeData: dark ? DARK : LIGHT,
         };
       },
       getAccessToken: () => ({ token: "preview" }),
@@ -110,10 +104,8 @@ async function dashboard() {
 const HOW: Record<string, string> = {
   "/":
     "The widget on a dashboard. In Azure DevOps you put it there with Edit, Add a widget, Open pull requests. " +
-    "Press a number to see only those, press a title to open the pull request, and press Configure to choose what is listed.",
-  "/repos":
-    "The page. In Azure DevOps it is in the menu on the left, under Repos. There is nothing to set up. " +
-    "Press a number to see only those, and press a title to open the pull request.",
+    "Press Configure to choose what is listed.",
+  "/board": "The page. In Azure DevOps it has its own place in the menu on the left, below Pipelines.",
 };
 byId("how").textContent = HOW[location.pathname];
 byId("data").textContent = await (await fetch("/source")).text();
@@ -123,7 +115,7 @@ byId("theme").onclick = () => {
   localStorage.setItem("theme", dark ? "light" : "dark");
   location.reload();
 };
-if (location.pathname === "/repos") {
+if (location.pathname === "/board") {
   main.className = "ours";
   await open(main, "page");
 } else await dashboard();

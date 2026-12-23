@@ -3,30 +3,10 @@
   <head>
     <meta charset="utf-8" />
     <title>PR Board settings</title>
-    <link rel="stylesheet" href="style.css" />
+    <link rel="stylesheet" href="settings-panel.css" />
     <script type="module" src="settings-panel.js"></script>
   </head>
   <body class="panel">
-    <form>
-      <h2>What should this widget show?</h2>
-      <label
-        >Pull requests from
-        <select name="scope">
-          <option value="all">All projects</option>
-          <option value="project">This project</option>
-        </select>
-      </label>
-      <label
-        >Author
-        <input name="author" autocomplete="off" placeholder="Everyone" aria-describedby="author-help" />
-      </label>
-      <p id="author-help">Part of a name is enough.</p>
-      <label
-        >Tag
-        <input name="tag" autocomplete="off" placeholder="Any" aria-describedby="tag-help" />
-      </label>
-      <p id="tag-help">Write the whole tag.</p>
-      <label class="check"><input name="drafts" type="checkbox" /> Include drafts</label>
-    </form>
+    <div id="root"></div>
   </body>
 </html>

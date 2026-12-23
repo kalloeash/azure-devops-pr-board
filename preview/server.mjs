@@ -16,6 +16,7 @@ const TYPES = {
   ".js": "text/javascript",
   ".css": "text/css",
   ".png": "image/png",
+  ".woff": "font/woff",
   ".woff2": "font/woff2",
 };
 
