@@ -6,6 +6,7 @@ import { Header, TitleSize } from "azure-devops-ui/Header";
 import { getUnselectableRanges, ListBoxItemType, type IListBoxItem } from "azure-devops-ui/ListBox";
 import { Page } from "azure-devops-ui/Page";
 import { Spinner } from "azure-devops-ui/Spinner";
+import { KeywordFilterBarItem } from "azure-devops-ui/TextFilterBarItem";
 import { DropdownMultiSelection } from "azure-devops-ui/Utilities/DropdownSelection";
 import { Filter as FilterStore, FILTER_CHANGE_EVENT } from "azure-devops-ui/Utilities/Filter";
 import { useEffect, useMemo, useState } from "react";
@@ -14,7 +15,16 @@ import type { Api } from "./api.ts";
 import { choicesFrom, repositoriesIn, type Choice, type Choices } from "./choices.ts";
 import { connect } from "./connect.ts";
 import { LoadError, PullRequests, readRows, Tabs, type Row, type Shown } from "./list.tsx";
-import { NO_FILTER, openPullRequests, select, statusOf, type Filter, type PullRequest, type Status } from "./pulls.ts";
+import {
+  matches,
+  NO_FILTER,
+  openPullRequests,
+  select,
+  statusOf,
+  type Filter,
+  type PullRequest,
+  type Status,
+} from "./pulls.ts";
 import "./style.css";
 
 const MAX = 100;
@@ -94,6 +104,7 @@ function Filters({ choices, store, filter }: { choices: Choices; store: FilterSt
   };
   return (
     <FilterBar filter={store}>
+      <KeywordFilterBarItem filterItemKey="search" placeholder="Search title, repository, author or tag" />
       {item("projects", "Project", choices.projects)}
       {item("repositories", "Repository", repositoriesIn(choices, filter.projects))}
       {item("authors", "Author", choices.authors)}
@@ -106,10 +117,14 @@ function Board({ api, me }: { api: Api; me: string }) {
   const [data, setData] = useState<Data>();
   const [error, setError] = useState<unknown>();
   const [filter, setFilter] = useState(NO_FILTER);
+  const [search, setSearch] = useState("");
   const [rows, setRows] = useState<Row[]>();
   const [shown, setShown] = useState<Shown>("all");
   const [store] = useState(() => new FilterStore());
-  const found = useMemo(() => select(data?.prs ?? [], filter), [data, filter]);
+  const found = useMemo(
+    () => select(data?.prs ?? [], filter).filter((pr) => matches(pr, search)),
+    [data, filter, search],
+  );
 
   function load() {
     setRows(undefined);
@@ -130,6 +145,7 @@ function Board({ api, me }: { api: Api; me: string }) {
         store.setFilterItemState("repositories", { value: repositories });
         return;
       }
+      setSearch(store.getFilterItemValue<string>("search") ?? "");
       setFilter({ projects, repositories, authors: chosen("authors"), tags: chosen("tags") });
     };
     store.subscribe(changed, FILTER_CHANGE_EVENT);

@@ -111,6 +111,18 @@ export function select(prs: PullRequest[], { projects, repositories, authors, ta
     .sort((a, b) => a.creationDate.localeCompare(b.creationDate));
 }
 
+/** Whether every word is somewhere in what the list shows of a pull request. */
+export function matches(pr: PullRequest, search: string): boolean {
+  const { name, project } = pr.repository;
+  const text = [pr.title, project.name, name, pr.createdBy.displayName, ...(pr.labels ?? []).map((l) => l.name)]
+    .join("\n")
+    .toLowerCase();
+  return search
+    .toLowerCase()
+    .split(/\s+/)
+    .every((word) => text.includes(word));
+}
+
 export function openPullRequests(count: number): string {
   return `${count} open pull request${count === 1 ? "" : "s"}`;
 }
