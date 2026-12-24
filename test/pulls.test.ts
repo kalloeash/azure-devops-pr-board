@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import {
   isAssignedTo,
+  matches,
   NO_FILTER,
   opened,
   openPullRequests,
@@ -116,4 +117,16 @@ test("a widget saved by version 0.1.0 still opens", () => {
   const settings = readSettings(old);
   assert.equal(settings.drafts, true);
   assert.equal(select([pr()], settings).length, 1);
+});
+
+test("search", () => {
+  const found = pr({ title: "[SHOP-2999] Fix the menu", labels: [{ name: "needs-design" }] });
+  for (const search of ["shop-2999", "[SHOP-2999]", "2999", "MENU", "webshop", "storefront", "noor", "needs-design"])
+    assert.ok(matches(found, search), search);
+  assert.ok(matches(found, "noor menu shop"), "words from different places, in any order");
+  assert.ok(!matches(found, "menu tomasz"), "every word has to be there");
+  assert.ok(!matches(found, "menuwebshop"), "a word does not run on into the next field");
+  assert.ok(matches(found, "") && matches(found, "  menu "), "spaces do not count");
+  assert.ok(matches(pr(), "menu"), "without tags");
+  assert.ok(!matches(pr(), ".*"), "the text itself, not a pattern");
 });

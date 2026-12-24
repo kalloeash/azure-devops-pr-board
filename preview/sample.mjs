@@ -54,7 +54,7 @@ const pulls = [
     [policy(BUILD, "rejected")],
     tags("dependencies", "major"),
   ),
-  pull(446, 12, "storefront", "Tomasz Kowal", "Remember the chosen delivery slot", [passed, waiting], {
+  pull(446, 12, "storefront", "Tomasz Kowal", "[SHOP-118] Remember the chosen delivery slot", [passed, waiting], {
     mergeStatus: "conflicts",
     ...assigned,
   }),

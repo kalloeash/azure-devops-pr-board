@@ -76,6 +76,20 @@ await full.getByRole("tab", { name: "Assigned to me" }).click();
 await count(full, 3);
 await full.getByRole("tab", { name: "All" }).click();
 
+const search = full.getByRole("searchbox");
+await search.fill("SHOP-118");
+await heading("1 open pull request");
+await count(full, 1);
+await search.fill("renovate webshop");
+await heading("2 open pull requests");
+await count(full, 2);
+await search.fill("nothing like this");
+await full.getByText("No pull requests").waitFor();
+await full.getByRole("button", { name: "Clear" }).click();
+await heading("10 open pull requests");
+await count(full, 10);
+assert.equal(await search.inputValue(), "");
+
 /** Opens a filter, returns what there is to choose, and picks one if asked. */
 async function filter(name, pick) {
   await full.getByRole("button", { name }).first().click();
@@ -105,8 +119,11 @@ assert.deepEqual(
   (await filter("Repository")).filter((text) => text !== "Webshop"),
   ["checkout-api", "mobile-app", "storefront"],
 );
+await search.fill("renovate");
+await heading("2 open pull requests");
 await full.getByRole("menuitem", { name: "Refresh" }).click();
-await heading("6 open pull requests");
+await heading("2 open pull requests");
+await count(full, 2);
 
 await page.getByRole("button", { name: "Dark or light" }).click();
 await heading("10 open pull requests");
