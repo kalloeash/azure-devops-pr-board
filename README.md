@@ -2,6 +2,8 @@
 
 An Azure DevOps extension that lists the open pull requests of all your projects in one place, and says for each one what it is waiting for.
 
+[Get it on the Visual Studio Marketplace](https://marketplace.visualstudio.com/items?itemName=kalloeash.pr-board)
+
 Azure DevOps itself only shows pull requests per project. If you work in ten projects, you open ten pages to find out what needs you.
 
 ![The PR Board page with sample data](docs/page.png)
@@ -56,9 +58,11 @@ Add `--tenant <id>` if your account belongs to more than one tenant. The preview
 
 ## Install it
 
-On the Marketplace the extension is private: only organisations it is shared with can install it. To use it in another organisation, put your own publisher in `vss-extension.json`, build the `.vsix` file with `npm ci` and `npm run package`, and upload it.
+Open PR Board on the [Marketplace](https://marketplace.visualstudio.com/items?itemName=kalloeash.pr-board), choose "Get it free" and pick your organisation. If you are not allowed to install extensions, this sends a request to your administrators.
 
-Every [release](https://github.com/kalloeash/azure-devops-pr-board/releases) has the `.vsix` file attached. To put a new version out, upload that file on the [publisher page](https://marketplace.visualstudio.com/manage) of the Visual Studio Marketplace. Azure DevOps then updates every organisation that has the extension by itself. An administrator only has to approve an update that asks for more permissions.
+It works with Azure DevOps Services, the version in the cloud, not with Azure DevOps Server.
+
+Every [release](https://github.com/kalloeash/azure-devops-pr-board/releases) has the `.vsix` file attached. To put a new version out, the publisher uploads that file on the [publisher page](https://marketplace.visualstudio.com/manage) of the Visual Studio Marketplace. Azure DevOps then updates every organisation that has the extension by itself. An administrator only has to approve an update that asks for more permissions.
 
 It asks for one permission, reading code. It shows people only the repositories they can already open, changes nothing, and talks only to Azure DevOps.
 
