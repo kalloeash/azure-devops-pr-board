@@ -5,12 +5,19 @@
   "version": "1.1.0",
   "name": "PR Board",
   "description": "Open pull requests of all your projects in one place, and what each one is waiting for.",
-  "public": false,
+  "public": true,
   "categories": ["Azure Repos"],
-  "targets": [{ "id": "Microsoft.VisualStudio.Services" }],
+  "tags": ["pull request", "code review", "dashboard", "widget"],
+  "targets": [{ "id": "Microsoft.VisualStudio.Services.Cloud" }],
   "scopes": ["vso.code"],
   "icons": { "default": "dist/img/icon.png" },
-  "content": { "details": { "path": "overview.md" } },
+  "content": { "details": { "path": "overview.md" }, "license": { "path": "LICENSE" } },
+  "links": {
+    "getstarted": { "uri": "https://github.com/kalloeash/azure-devops-pr-board#how-it-works" },
+    "support": { "uri": "https://github.com/kalloeash/azure-devops-pr-board/issues" },
+    "license": { "uri": "https://github.com/kalloeash/azure-devops-pr-board/blob/main/LICENSE" }
+  },
+  "repository": { "type": "git", "uri": "https://github.com/kalloeash/azure-devops-pr-board" },
   "files": [
     { "path": "dist", "addressable": true },
     { "path": "docs/page.png", "addressable": true }
